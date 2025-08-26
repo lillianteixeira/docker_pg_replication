@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  pg_master:
+    image: postgres:16
+    container_name: pg_master
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./master_data:/var/lib/postgresql/data
+      - ./init_master:/docker-entrypoint-initdb.d
+    networks:
+      - pgnet
+
+  pg_replica:
+    image: postgres:16
+    container_name: pg_replica
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5434:5432"
+    volumes:
+      - ./replica_data:/var/lib/postgresql/data
+    networks:
+      - pgnet
+    depends_on:
+      - pg_master
+
+networks:
+  pgnet:
+
